@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Info Center Taokwan Sinar Sejati Binjai (正善宫)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root, [data-theme="parchment"] {
+      --bg: #f6f1e6;
+      --bg-panel: #fbf8f1;
+      --bg-card: #ffffff;
+      --ink: #2b2723;
+      --ink-muted: #6e655b;
+      --border: #ddd3c2;
+      --cinnabar: #a63429;
+      --cinnabar-dark: #82251c;
+      --jade: #3f6f63;
+      --jade-soft: #e7f0ed;
+      --wa-bg: #e5ddd5;
+      --wa-bubble: #dcf8c6;
+      --wa-text: #1c1e21;
+      --shadow: 0 8px 28px rgba(43, 39, 35, 0.07);
+    }
+
+    [data-theme="jade"] {
+      --bg: #ebf2ef;
+      --bg-panel: #f4f9f7;
+      --bg-card: #ffffff;
+      --ink: #1e2e2a;
+      --ink-muted: #526963;
+      --border: #c5d9d2;
+      --cinnabar: #a63429;
+      --cinnabar-dark: #82251c;
+      --jade: #2a5c50;
+      --jade-soft: #dcebe6;
+      --wa-bg: #dce5e1;
+      --wa-bubble: #dcf8c6;
+      --wa-text: #1c1e21;
+    }
+
+    [data-theme="night"] {
+      --bg: #171a1d;
+      --bg-panel: #202428;
+      --bg-card: #292e33;
+      --ink: #f1ece2;
+      --ink-muted: #b3aba0;
+      --border: #3a4046;
+      --cinnabar: #d95346;
+      --cinnabar-dark: #b83b2f;
+      --jade: #4d9a87;
+      --jade-soft: #263834;
+      --wa-bg: #0f161a;
+      --wa-bubble: #1d4a3a;
+      --wa-text: #f3f7f5;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .seal {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: var(--cinnabar); color: #fff;
+      display: grid; place-items: center; font-size: 20px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    button {
+      font-family: inherit; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--ink);
+      padding: 7px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--jade); background: var(--jade-soft); }
+    .btn-primary { background: var(--cinnabar); border-color: var(--cinnabar); color: #fff; }
+    .btn-primary:hover { background: var(--cinnabar-dark); border-color: var(--cinnabar-dark); }
+    .btn-jade { background: var(--jade); border-color: var(--jade); color: #fff; }
+    .btn-jade:hover { opacity: 0.9; background: var(--jade); }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+    .cloud-dot {
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+      background: #9ca3af;
+    }
+    .cloud-dot.on { background: #22c55e; }
+
+    main { max-width: 1280px; margin: 0 auto; padding: 16px 18px 36px; }
+
+    .tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn { padding: 8px 13px; border-radius: 999px; background: var(--bg-panel); font-size: 12.5px; }
+    .tab-btn.active { background: var(--ink); color: var(--bg-panel); border-color: var(--ink); }
+
+    .workspace { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px; align-items: start; }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; box-shadow: var(--shadow);
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .panel-title { font-size: 14.5px; font-weight: 700; margin: 0; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 4px; position: relative; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 11.5px; font-weight: 600; color: var(--ink-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+
+    input[type="text"], input[type="email"], input[type="password"],
+    input[type="date"], input[type="number"], select, textarea {
+      width: 100%; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg-card); color: var(--ink);
+      font-family: inherit; font-size: 13px;
+    }
+    textarea { min-height: 68px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--jade);
+      box-shadow: 0 0 0 3px rgba(63, 111, 99, 0.16);
+    }
+
+    .combo-wrap { display: flex; gap: 4px; position: relative; }
+    .combo-wrap input { flex: 1; }
+    .combo-menu {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; max-height: 190px; overflow-y: auto;
+      z-index: 40; box-shadow: var(--shadow); margin-top: 3px; display: none;
+    }
+    .combo-menu.open { display: block; }
+    .combo-item {
+      padding: 7px 10px; font-size: 12.5px; cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .combo-item:last-child { border-bottom: none; }
+    .combo-item:hover { background: var(--jade-soft); }
+
+    .check-row { display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 0; font-size: 12.5px; }
+    .check-row label { font-weight: 500; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+
+    .section-divider {
+      grid-column: 1 / -1; font-size: 11px; font-weight: 700;
+      color: var(--cinnabar); text-transform: uppercase; letter-spacing: 0.6px;
+      margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border);
+    }
+
+    .wa-frame {
+      background: var(--wa-bg); border-radius: 12px; padding: 14px;
+      border: 1px solid var(--border); max-height: 540px; overflow-y: auto;
+    }
+    .wa-bubble {
+      background: var(--wa-bubble); color: var(--wa-text);
+      border-radius: 10px 0 10px 10px; padding: 12px 13px;
+      font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .wa-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--jade-soft); color: var(--jade);
+    }
+    .badge-red { background: rgba(166,52,41,0.14); color: var(--cinnabar); }
+
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px; margin-top: 6px;
+    }
+    .photo-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .photo-card img {
+      width: 100%; height: 82px; object-fit: cover; border-radius: 5px; cursor: pointer;
+    }
+    .photo-card input { font-size: 11px; padding: 4px 6px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 18, 20, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 14px; width: 100%; max-width: 700px;
+      max-height: 88vh; overflow-y: auto; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap;
+    }
+    .modal-head h2 { margin: 0; font-size: 15.5px; }
+
+    .list-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .list-item-main { flex: 1; font-size: 12.5px; }
+    .list-item-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+
+    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .schedule-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; cursor: pointer;
+    }
+    .schedule-card:hover { border-color: var(--cinnabar); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11.5px; color: var(--ink-muted); background: var(--bg-card); }
+
+    .stat-summary {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px; margin-bottom: 10px;
+    }
+    .stat-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .stat-box .num { font-size: 20px; font-weight: 700; color: var(--cinnabar); }
+    .stat-box .lbl { font-size: 11.5px; color: var(--ink-muted); }
+
+    #posterCanvas {
+      width: 100%; max-width: 360px; height: auto;
+      border-radius: 10px; border: 1px solid var(--border); display: block; margin: 0 auto;
+    }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px;
+      background: var(--ink); color: var(--bg-panel);
+      padding: 10px 15px; border-radius: 10px; font-size: 12.5px;
+      opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: all 0.2s ease; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body data-theme="parchment">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="seal">正</div>
+        <div>
+          <h1>Info Center Taokwan Sinar Sejati Binjai</h1>
+          <p>正善宫 · Imlek Otomatis, Rekap, Poster PNG &amp; Supabase Cloud</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" data-action="open-modal" data-target="cloudModal">
+          <span class="cloud-dot" id="cloudDot"></span>
+          <span id="cloudStatusText">Cloud / Login</span>
+        </button>
+        <button type="button" data-action="open-modal" data-target="scheduleModal">📅 Jadwal Ce It / Cap Goh</button>
+        <button type="button" data-action="open-modal" data-target="statsModal">📊 Rekap Tugas</button>
+        <button type="button" data-action="open-modal" data-target="historyModal">🕘 Riwayat (<span id="historyCount">0</span>)</button>
+        <button type="button" data-action="open-modal" data-target="settingsModal">⚙️ Pengaturan</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" id="templateTabs"></div>
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" id="formTitle">Form Kegiatan</h2>
+          <div id="formHeaderActions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <form id="dynamicForm" class="form-grid" onsubmit="return false;"></form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Pratinjau WhatsApp</h2>
+          <span class="badge" id="detectedBadge">Live Sync</span>
+        </div>
+        <div class="wa-frame">
+          <div class="wa-bubble" id="waPreview"></div>
+        </div>
+        <div class="wa-actions">
+          <button type="button" class="btn-primary" data-action="copy-msg">📋 Salin Teks</button>
+          <button type="button" class="btn-jade" data-action="open-wa">💬 Kirim WA</button>
+          <button type="button" data-action="save-history">💾 Simpan Riwayat</button>
+          <button type="button" data-action="open-gcal">📅 Google Calendar</button>
+          <button type="button" data-action="copy-gcal">🔗 Salin Link GCal</button>
+          <button type="button" data-action="open-poster">🖼️ Poster PNG</button>
+          <button type="button" data-action="print-pdf">🖨️ Cetak / PDF</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: CLOUD LOGIN -->
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h2>☁️ Supabase Cloud Sync</h2>
+        <button type="button" class="btn-sm" data-action="close-modal" data-target="cloudModal">✕ Tutup</button>
+      </div>
+      <div id="cloudLoggedOut">
+        <p style="font-size:12.5px;color:var(--ink-muted);margin-top:0;">
+          Masuk dengan akun pengurus Supabase agar <b>Riwayat, Daftar Petugas, Pengaturan,</b> dan <b>Bank Kutipan</b> tersinkronisasi <i>real-time</i> antar perangkat.
+        </p>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Email Pengurus</label>
+            <input type="email" id="loginEmail" placeholder="pengurus@taokwan.org" />
+          </div>
+          <div class="field full">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" />
+          </div>
+          <div class="field full">
+            <button type="button" class="btn-primary" data-action="cloud-login" style="justify-content:center;">🔐 Masuk &amp; Sinkronkan</button>
+          </div>
+        </div>
+      </div>
+      <div id="cloudLoggedIn" style="display:none;">
+        <p style="font-size:13px;">Terhubung sebagai: <strong id="cloudUserEmail"></strong></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn-jade" data-action="cloud-pull">🔄 Tarik Data Terbaru</button>
+          <button type="button" data-action="cloud-push-all">⬆️ Unggah Data Lokal ke Cloud</button>
+          <button type="button" data-action="cloud-logout">🚪 Keluar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>⚙️ Pengaturan &amp; Backup Data</h2>
+        <button type="button" class="btn-sm" data-action="close-modal" data-target="settingsModal">✕ Tutup</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Tema Visual Shanshui</label>
+          <select id="setTheme">
+            <option value="parchment">Perkamen Klasik</option>
+            <option value="jade">Giok Hijau (Jade)</option>
+            <option value="night">Tinta Malam</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Awalan Kalender Imlek</label>
+          <select id="setLunarPrefix">
+            <option value="农历">农历 (Nóng lì)</option>
+            <option value="阴历">阴历 (Yīn lì)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Format Tanggal 20-an / 30-an</label>
+          <select id="setClassicFormat">
+            <option value="standard">Standar (二十 / 三十)</option>
+            <option value="classic">Klasik (廿 / 卅)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Footer Taokwan</label>
+          <textarea id="setFooter"></textarea>
+        </div>
+        <div class="field full">
+          <label>Daftar Nama Petugas &amp; Pembicara (satu nama per baris)</label>
+          <textarea id="setStaff" style="min-height:110px;"></textarea>
+        </div>
+        <div class="section-divider">Ekspor / Impor JSON (Backup)</div>
+        <div class="field full" style="flex-direction:row;gap:8px;flex-wrap:wrap;">
+          <button type="button" data-action="save-settings" class="btn-primary">💾 Simpan Pengaturan</button>
+          <button type="button" data-action="export-backup">⬇️ Ekspor JSON</button>
+          <button type="button" data-action="trigger-import">⬆️ Impor JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QUOTES -->
+  <div class="modal-backdrop" id="quoteModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>📖 Bank Kutipan Tao (Xiu Dao Bao Jian)</h2>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm btn-jade" data-action="random-quote">🎲 Acak</button>
+          <button type="button" class="btn-sm" data-action="close-modal" data-target="quoteModal">✕ Tutup</button>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--border);">
+        <div class="field full">
+          <label>Hanzi (Opsional)</label>
+          <input type="text" id="qHanzi" placeholder="例: 清靜忍耐乃修煉之最高境界" />
+        </div>
+        <div class="field full">
+          <label>Teks Kutipan *</label>
+          <textarea id="qText" placeholder="Masukkan isi kutipan..."></textarea>
+        </div>
+        <div class="field">
+          <label>Sumber (Opsional)</label>
+          <input type="text" id="qSource" placeholder="Kutipan Xiu Dao Bao Jian" />
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-primary" data-action="save-quote" id="qSaveBtn">➕ Tambah Kutipan</button>
+            <button type="button" data-action="cancel-quote-edit" id="qCancelBtn" style="display:none;">Batal</button>
+          </div>
+        </div>
+      </div>
+      <div id="quoteList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCHEDULE -->
+  <div class="modal-backdrop" id="scheduleModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>📅 Jadwal Ce It &amp; Cap Goh Satu Tahun</h2>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="scheduleYear" style="width:92px;padding:4px 8px;">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+          <button type="button" class="btn-sm" data-action="close-modal" data-target="scheduleModal">✕ Tutup</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--ink-muted);margin-top:0;">Klik salah satu tanggal untuk mengisi otomatis form Undangan Sembahyang Bersama.</p>
+      <div class="schedule-grid" id="scheduleGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: STATS -->
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>📊 Statistik / Rekap Tugas Bulanan</h2>
+        <button type="button" class="btn-sm" data-action="close-modal" data-target="statsModal">✕ Tutup</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+        <select id="statsMonth" style="width:150px;">
+          <option value="all">Semua Bulan</option>
+          <option value="0">Januari</option><option value="1">Februari</option><option value="2">Maret</option>
+          <option value="3">April</option><option value="4">Mei</option><option value="5">Juni</option>
+          <option value="6">Juli</option><option value="7">Agustus</option><option value="8">September</option>
+          <option value="9">Oktober</option><option value="10">November</option><option value="11" selected>Desember</option>
+        </select>
+        <select id="statsYear" style="width:95px;">
+          <option value="2025">2025</option><option value="2026" selected>2026</option>
+          <option value="2027">2027</option><option value="2028">2028</option>
+        </select>
+        <button type="button" class="btn-jade btn-sm" data-action="copy-stats">📋 Salin Rekap ke WA</button>
+      </div>
+      <div class="stat-summary" id="statsSummary"></div>
+      <div id="statsTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORY -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🕘 Riwayat Pesan</h2>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm" data-action="clear-history">🗑️ Hapus Semua</button>
+          <button type="button" class="btn-sm" data-action="close-modal" data-target="historyModal">✕ Tutup</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: POSTER PNG -->
+  <div class="modal-backdrop" id="posterModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🖼️ Poster Info (PNG)</h2>
+        <button type="button" class="btn-sm" data-action="close-modal" data-target="posterModal">✕ Tutup</button>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="field">
+          <label>Ukuran Poster</label>
+          <select id="posterSize">
+            <option value="4:5">Feed 4:5 (720×900)</option>
+            <option value="9:16">Story 9:16 (720×1280)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tema Poster</label>
+          <select id="posterTheme">
+            <option value="parchment">Perkamen Klasik</option>
+            <option value="jade">Giok Hijau</option>
+            <option value="night">Tinta Malam</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>📷 Foto Dokumentasi di Poster</label>
+          <select id="posterPhoto"></select>
+        </div>
+      </div>
+      <canvas id="posterCanvas" width="720" height="900"></canvas>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:12px;">
+        <button type="button" class="btn-primary" data-action="download-poster">⬇️ Unduh PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIGHTBOX -->
+  <div class="modal-backdrop" id="lightboxModal">
+    <div class="modal" style="max-width:760px;text-align:center;">
+      <div class="modal-head">
+        <h2 id="lightboxTitle">Foto Dokumentasi</h2>
+        <button type="button" class="btn-sm" data-action="close-modal" data-target="lightboxModal">✕ Tutup</button>
+      </div>
+      <img id="lightboxImg" src="" alt="" style="max-width:100%;max-height:70vh;border-radius:8px;" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    const SUPABASE_URL = 'https://irofwuhhrqnkwcmuvcjr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyb2Z3dWhocnFua3djbXV2Y2pyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MTA2MzgsImV4cCI6MjExMzQ4NjYzOH0.sZaDa3p6urJNltgG9-KGIzr9GlK2FLgLh3kfO6x4KnQ';
+
+    const STORAGE_KEY = 'taokwan_info_center_supabase_v1';
+    let sb = null;
+    let currentUser = null;
+    let realtimeChannel = null;
+    let editingQuoteIndex = -1;
+
+    const DEFAULT_SETTINGS = {
+      theme: 'parchment',
+      lunarPrefix: '农历',
+      classicFormat: 'standard',
+      footer: '*正善宫 (Zheng Shan Gong)*\n*TAOKWAN SINAR SEJATI*\nJl. Pattimura No. 55, Binjai\n📎 IG: https://bit.ly/4qHDX1E',
+      staff: [
+        'Ss. Erman Yonata', 'Sc. Meriany Santoso', 'Ss. Fang Yong Sien',
+        'Ss. Sadikun Winato', 'Sc. Masitah', 'Ss. Lu Shuang Lung',
+        'Ss. Endersen Halim', 'Ss. Huang Shi Jun', 'Ss. Wu Hua Zong',
+        'Ss. Lin Jin Sheng', 'Ss. Wu Hua Cek', 'Ss. Wu De Jin',
+        'Sc. Wu Shi Ying', 'Ss. Hu Yong Sin', 'Sc. Li Su Yi'
+      ]
+    };
+
+    const DEFAULT_QUOTES = [
+      {
+        hanzi: '修道者須有積極進取之心，亦須有愉悅之性',
+        text: 'KAUM TAO HARUS MEMPUNYAI JIWA YANG AKTIF UNTUK BERUSAHA, JUGA HARUS MEMPUNYAI SIFAT RIANG GEMBIRA, KALAU TAHUNYA HANYA BANTING TULANG, ITU BAGAIKAN ADA MUSIM RONTOK TAK BERMUSIM SEMI, BAGAIMANA DAPAT MENYEMARAKKAN DUNIA, MENGAMALKAN BUDI LUHURNYA.',
+        source: 'Kutipan Xiu Dao Bao Jian'
+      },
+      {
+        hanzi: '清靜忍耐乃修煉之最高境界',
+        text: 'Kebersihan dan Kesabaran Bathin adalah Hasil Gemblengan Tertinggi.',
+        source: 'Kutipan Lian Gong'
+      },
+      {
+        hanzi: '學道以智求真理，以愛化人間',
+        text: 'Belajar Tao, yang penting ialah dengan kecerdasan mencari kebenaran yang kekal abadi, dan menyemarakan kasih sayang sesama manusia, hingga mencapai dunia yang damai dan sentosa.',
+        source: 'Kutipan Tao'
+      }
+    ];
+
+    const TEMPLATES = [
+      { id: 'undangan_sembahyang', label: 'Undangan Sembahyang' },
+      { id: 'laporan_sembahyang', label: 'Laporan Sembahyang' },
+      { id: 'undangan_liangong', label: 'Undangan Lian Gong' },
+      { id: 'laporan_liangong', label: 'Laporan Lian Gong' },
+      { id: 'pengumuman_poun', label: 'Pengumuman / Po Un' }
+    ];
+
+    const HANZI_MONTHS = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+    const PINYIN_MONTHS = ['', 'zhēng', 'èr', 'sān', 'sì', 'wǔ', 'liù', 'qī', 'bā', 'jiǔ', 'shí', 'shí yī', 'shí èr'];
+    const HANZI_DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    const PINYIN_DIGITS = ['', 'yī', 'èr', 'sān', 'sì', 'wǔ', 'liù', 'qī', 'bā', 'jiǔ', 'shí'];
+    const ID_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const ID_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const HANZI_TO_PINYIN = {
+      '农': 'Nóng', '历': 'lì', '阴': 'Yīn', '闰': 'rùn',
+      '正': 'zhēng', '一': 'yī', '二': 'èr', '三': 'sān', '四': 'sì', '五': 'wǔ',
+      '六': 'liù', '七': 'qī', '八': 'bā', '九': 'jiǔ', '十': 'shí',
+      '初': 'chū', '廿': 'niàn', '卅': 'sà', '月': 'yuè', '日': 'rì'
+    };
+
+    const state = {
+      activeTab: 'undangan_sembahyang',
+      settings: structuredClone(DEFAULT_SETTINGS),
+      quotes: structuredClone(DEFAULT_QUOTES),
+      history: [],
+      data: {
+        undangan_sembahyang: {
+          isoDate: '2026-12-23', hariTanggal: 'Rabu, 23 Desember 2026',
+          jenis: 'Cap Goh', namaDewa: '',
+          hanzi: '农历十一月十五日', pinyin: 'Nóng lì shí yī yuè shí wǔ rì',
+          waktu: '20.00', waktuSesi: '20.00 – 20.30', waktuCiangtao: '20.30',
+          adaCiangtao: true, jenisSesi: 'Ciangtao Umum',
+          tema: 'Menghargai Setiap Detik Kesadaran', pembicara: 'Ss. Erman Yonata',
+          adaHadiah: false, adaBuah: false, photos: []
+        },
+        laporan_sembahyang: {
+          isoDate: '2026-11-23', hariTanggal: 'Senin, 23 November 2026',
+          hanzi: '农历十月十五日', pinyin: 'Nóng lì shí yuè shí wǔ rì',
+          pemimpin: 'Ss. Huang Shi Jun', mc: 'Ss. Wu Hua Zong',
+          shangXiang: 'Ss. Lin Jin Sheng', artiDoa: 'Ss. Wu Hua Cek',
+          adaSesi: true, jenisSesi: 'Sharing', tema: 'Ritual Upacara dalam Agama Tao',
+          pembicara: 'Ss. Fang Yong Sien', adaBuah: true,
+          jumlahHadir: '', kutipan: DEFAULT_QUOTES[0].text,
+          sumberKutipan: DEFAULT_QUOTES[0].source, photos: []
+        },
+        undangan_liangong: {
+          isoDate: '2026-12-01', hariTanggal: 'Selasa, 1 Desember 2026',
+          adaSharing: true, waktuLianGong: '20.00 – 20.30', waktuSharing: '20.30',
+          labelSesi: 'Sharing', photos: []
+        },
+        laporan_liangong: {
+          isoDate: '2026-12-08', hariTanggal: 'Selasa, 8 Desember 2026',
+          pemimpin: 'Sc. Meriany Santoso', adaSharing: false, topikSharing: 'Perjalanan Siu Tao',
+          adaRapat: false, ketuaRapat: 'Ss. Endersen Halim',
+          agendaRapat: 'Evaluasi dan Rencana Kerja 2026-2027',
+          jumlahHadir: '', kutipan: DEFAULT_QUOTES[1].text, photos: []
+        },
+        pengumuman_poun: {
+          judulAcara: 'Po Un Tahun 2027', tahun: '2027',
+          deskripsi: 'Upacara Po Un (保运) merupakan ritual dalam Agama Tao yang bertujuan untuk memohon perlindungan agar umat terhindar dari *jiong* atau hal-hal yang kurang baik sepanjang tahun tersebut.',
+          thaySuiHanzi: '繆丙大將軍', thaySuiPinyin: 'Miào Bǐng Dà Jiāng Jūn',
+          shioJiong: 'Kambing (羊), Kerbau (牛), Anjing (狗), Naga (龙)',
+          kontak: '1️⃣ Dr. Sadikun Winato — 0811 6061 38\n2️⃣ Rudi Gunawan — 0812 6052 605\n3️⃣ Endersen Halim — 0821 6707 0007\n4️⃣ Wu Hua Cek — 0852 7715 7599',
+          bank: 'Bank BCA — 1751177777', pemilikRek: 'Yayasan Sinar Sejati', photos: []
+        }
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.settings) state.settings = { ...DEFAULT_SETTINGS, ...p.settings };
+        if (Array.isArray(p.quotes) && p.quotes.length) state.quotes = p.quotes;
+        if (Array.isArray(p.history)) state.history = p.history;
+        if (p.data) state.data = { ...state.data, ...p.data };
+      } catch (e) {}
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          settings: state.settings, quotes: state.quotes,
+          history: state.history, data: state.data
+        }));
+      } catch (e) {}
+      $('historyCount').textContent = state.history.length;
+    }
+
+    function applyTheme(t) {
+      document.body.setAttribute('data-theme', t || 'parchment');
+    }
+
+    function formatIndoDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${ID_DAYS[dt.getDay()]}, ${d} ${ID_MONTHS[m - 1]} ${y}`;
+    }
+
+    function getLunarParts(date) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' }).formatToParts(date);
+        const mRaw = parts.find(p => p.type === 'month')?.value || '1';
+        const dRaw = parts.find(p => p.type === 'day')?.value || '1';
+        return {
+          month: parseInt(String(mRaw).replace(/\D/g, ''), 10) || 1,
+          day: parseInt(String(dRaw).replace(/\D/g, ''), 10) || 1,
+          isLeap: /bis|leap/i.test(mRaw)
+        };
+      } catch (e) {
+        return { month: 1, day: 1, isLeap: false };
+      }
+    }
+
+    function isoToLunar(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const { month, day, isLeap } = getLunarParts(new Date(y, m - 1, d));
+      const pfx = state.settings.lunarPrefix || '农历';
+      const pfxPy = pfx === '阴历' ? 'Yīn lì' : 'Nóng lì';
+      const cls = state.settings.classicFormat === 'classic';
+      const dH = day <= 10 ? '初' + HANZI_DIGITS[day] : day < 20 ? '十' + HANZI_DIGITS[day-10] : day === 20 ? '二十' : day < 30 ? (cls ? '廿' : '二十') + HANZI_DIGITS[day-20] : (cls ? '卅' : '三十');
+      const dP = day <= 10 ? 'chū ' + PINYIN_DIGITS[day] : day < 20 ? 'shí ' + PINYIN_DIGITS[day-10] : day === 20 ? 'èr shí' : day < 30 ? (cls ? 'niàn ' : 'èr shí ') + PINYIN_DIGITS[day-20] : (cls ? 'sà' : 'sān shí');
+      return {
+        month, day, isLeap,
+        hanzi: `${pfx}${isLeap?'闰':''}${HANZI_MONTHS[month]||''}月${dH}日`,
+        pinyin: `${pfxPy} ${isLeap?'rùn ':''}${PINYIN_MONTHS[month]||''} yuè ${dP} rì`
+      };
+    }
+
+    function speakZh(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+      showToast('Memutar suara...');
+    }
+
+    function comboField(labelText, key, val) {
+      return `
+        <div class="field">
+          <label>${labelText}</label>
+          <div class="combo-wrap">
+            <input type="text" data-field="${key}" value="${esc(val)}" />
+            <button type="button" class="btn-sm" data-action="toggle-combo" data-key="${key}">▾</button>
+          </div>
+          <div class="combo-menu" id="combo_${key}">
+            ${(state.settings.staff || []).map(n => `<div class="combo-item" data-action="pick-combo" data-key="${key}" data-val="${esc(n)}">${esc(n)}</div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function photoSectionHtml() {
+      const photos = state.data[state.activeTab].photos || [];
+      return `
+        <div class="section-divider">Foto Dokumentasi Acara (Opsional)</div>
+        <div class="field full">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn-sm" data-action="trigger-photo">📷 Upload Foto</button>
+            <input type="file" id="photoInput" accept="image/*" multiple style="display:none;" />
+            <span style="font-size:11.5px;color:var(--ink-muted);">${photos.length} foto terlampir (kompresi otomatis)</span>
+          </div>
+          <div class="photo-grid">
+            ${photos.map((p, i) => `
+              <div class="photo-card">
+                <img src="${p.dataUrl}" alt="${esc(p.caption)}" data-action="open-lightbox" data-idx="${i}" />
+                <input type="text" placeholder="Caption..." value="${esc(p.caption)}" data-photo-caption="${i}" />
+                <button type="button" class="btn-sm" data-action="del-photo" data-idx="${i}">✕ Hapus</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabs() {
+      $('templateTabs').innerHTML = TEMPLATES.map(t =>
+        `<button type="button" class="tab-btn ${state.activeTab===t.id?'active':''}" data-action="switch-tab" data-tab="${t.id}">${t.label}</button>`
+      ).join('');
+    }
+
+    function renderForm() {
+      const tab = state.activeTab;
+      const d = state.data[tab];
+      $('formTitle').textContent = TEMPLATES.find(t => t.id === tab).label;
+      $('formHeaderActions').innerHTML = '';
+
+      if (tab === 'undangan_sembahyang') {
+        $('formHeaderActions').innerHTML = `<button type="button" class="btn-sm btn-jade" data-action="to-report">🔄 Ubah ke Laporan</button>`;
+        $('dynamicForm').innerHTML = `
+          <div class="field"><label>Pilih Tanggal</label><input type="date" data-date-lunar="true" value="${d.isoDate}" /></div>
+          <div class="field"><label>Tanggal Indonesia</label><input type="text" data-field="hariTanggal" value="${esc(d.hariTanggal)}" /></div>
+          <div class="field">
+            <label>Jenis Sembahyang</label>
+            <select data-field="jenis" data-rerender="true">
+              <option value="Ce It" ${d.jenis==='Ce It'?'selected':''}>Ce It (初一)</option>
+              <option value="Cap Goh" ${d.jenis==='Cap Goh'?'selected':''}>Cap Goh (十五)</option>
+              <option value="Hari Kebesaran Dewa/Dewi" ${d.jenis==='Hari Kebesaran Dewa/Dewi'?'selected':''}>Hari Kebesaran Dewa/Dewi</option>
+              <option value="Sembahyang Khusus" ${d.jenis==='Sembahyang Khusus'?'selected':''}>Sembahyang Khusus</option>
+            </select>
+          </div>
+          <div class="field"><label>Waktu Mulai (WIB)</label><input type="text" data-field="waktu" value="${esc(d.waktu)}" /></div>
+          ${d.jenis === 'Hari Kebesaran Dewa/Dewi' ? `
+            <div class="field full"><label>Nama Dewa/Dewi (beserta Hanzi/Pinyin jika ada)</label><input type="text" data-field="namaDewa" value="${esc(d.namaDewa)}" placeholder="Contoh: Thay Shang Lao Jun (太上老君)" /></div>
+          ` : ''}
+          <div class="field"><label>Hanzi Imlek <button type="button" class="btn-sm" data-action="speak" data-text="${esc(d.hanzi)}">🔊</button></label><input type="text" data-field="hanzi" data-hanzi-sync="true" value="${esc(d.hanzi)}" /></div>
+          <div class="field"><label>Pinyin</label><input type="text" id="pinyinInput" data-field="pinyin" value="${esc(d.pinyin)}" /></div>
+          <div class="section-divider">Sesi Tambahan</div>
+          <div class="field full check-row">
+            <label><input type="checkbox" data-check="adaCiangtao" ${d.adaCiangtao?'checked':''} /> Ada Ciangtao / Sharing</label>
+            <label><input type="checkbox" data-check="adaHadiah" ${d.adaHadiah?'checked':''} /> Pembagian Hadiah</label>
+            <label><input type="checkbox" data-check="adaBuah" ${d.adaBuah?'checked':''} /> Pembagian Buah</label>
+          </div>
+          ${d.adaCiangtao ? `
+            <div class="field"><label>Jam Sembahyang</label><input type="text" data-field="waktuSesi" value="${esc(d.waktuSesi)}" /></div>
+            <div class="field"><label>Jam Sesi</label><input type="text" data-field="waktuCiangtao" value="${esc(d.waktuCiangtao)}" /></div>
+            <div class="field"><label>Jenis Sesi</label><input type="text" data-field="jenisSesi" value="${esc(d.jenisSesi)}" /></div>
+            ${comboField('Pembicara', 'pembicara', d.pembicara)}
+            <div class="field full"><label>Judul Tema</label><input type="text" data-field="tema" value="${esc(d.tema)}" /></div>
+          ` : ''}
+          ${photoSectionHtml()}
+        `;
+      } else if (tab === 'laporan_sembahyang') {
+        $('formHeaderActions').innerHTML = `<button type="button" class="btn-sm" data-action="open-modal" data-target="quoteModal">📖 Bank Kutipan</button>`;
+        $('dynamicForm').innerHTML = `
+          <div class="field"><label>Pilih Tanggal</label><input type="date" data-date-lunar="true" value="${d.isoDate}" /></div>
+          <div class="field"><label>Tanggal Indonesia</label><input type="text" data-field="hariTanggal" value="${esc(d.hariTanggal)}" /></div>
+          <div class="field"><label>Hanzi Imlek <button type="button" class="btn-sm" data-action="speak" data-text="${esc(d.hanzi)}">🔊</button></label><input type="text" data-field="hanzi" data-hanzi-sync="true" value="${esc(d.hanzi)}" /></div>
+          <div class="field"><label>Pinyin</label><input type="text" id="pinyinInput" data-field="pinyin" value="${esc(d.pinyin)}" /></div>
+          <div class="section-divider">Susunan Petugas Upacara</div>
+          ${comboField('Pemimpin Upacara', 'pemimpin', d.pemimpin)}
+          ${comboField('MC', 'mc', d.mc)}
+          ${comboField('Pembaca Doa Shang Xiang Zan', 'shangXiang', d.shangXiang)}
+          ${comboField('Pembaca Arti Doa', 'artiDoa', d.artiDoa)}
+          <div class="field full check-row">
+            <label><input type="checkbox" data-check="adaSesi" ${d.adaSesi?'checked':''} /> Ada Sesi Lanjutan</label>
+            <label><input type="checkbox" data-check="adaBuah" ${d.adaBuah?'checked':''} /> Pembagian Buah</label>
+          </div>
+          ${d.adaSesi ? `
+            <div class="field"><label>Jenis Sesi</label><input type="text" data-field="jenisSesi" value="${esc(d.jenisSesi)}" /></div>
+            ${comboField('Pembicara', 'pembicara', d.pembicara)}
+            <div class="field full"><label>Tema</label><input type="text" data-field="tema" value="${esc(d.tema)}" /></div>
+          ` : ''}
+          <div class="section-divider">Catatan Kehadiran (Opsional)</div>
+          <div class="field"><label>Jumlah Kehadiran (umat)</label><input type="number" min="0" data-field="jumlahHadir" value="${esc(d.jumlahHadir)}" placeholder="misal: 45" /></div>
+          <div class="field full"><label>Kutipan Tao <button type="button" class="btn-sm" data-action="random-quote">🎲 Acak</button></label><textarea data-field="kutipan">${esc(d.kutipan)}</textarea></div>
+          <div class="field full"><label>Sumber Kutipan</label><input type="text" data-field="sumberKutipan" value="${esc(d.sumberKutipan)}" /></div>
+          ${photoSectionHtml()}
+        `;
+      } else if (tab === 'undangan_liangong') {
+        $('dynamicForm').innerHTML = `
+          <div class="field"><label>Pilih Tanggal</label><input type="date" data-date-simple="true" value="${d.isoDate}" /></div>
+          <div class="field"><label>Tanggal Indonesia</label><input type="text" data-field="hariTanggal" value="${esc(d.hariTanggal)}" /></div>
+          <div class="field"><label>Waktu Lian Gong</label><input type="text" data-field="waktuLianGong" value="${esc(d.waktuLianGong)}" /></div>
+          <div class="field"><label>Waktu Sharing</label><input type="text" data-field="waktuSharing" value="${esc(d.waktuSharing)}" /></div>
+          <div class="field full check-row"><label><input type="checkbox" data-check="adaSharing" ${d.adaSharing?'checked':''} /> Sertakan Sesi Sharing</label></div>
+          ${d.adaSharing ? `<div class="field full"><label>Label Sesi</label><input type="text" data-field="labelSesi" value="${esc(d.labelSesi)}" /></div>` : ''}
+          ${photoSectionHtml()}
+        `;
+      } else if (tab === 'laporan_liangong') {
+        $('formHeaderActions').innerHTML = `<button type="button" class="btn-sm" data-action="open-modal" data-target="quoteModal">📖 Bank Kutipan</button>`;
+        $('dynamicForm').innerHTML = `
+          <div class="field"><label>Pilih Tanggal</label><input type="date" data-date-simple="true" value="${d.isoDate}" /></div>
+          <div class="field"><label>Tanggal Indonesia</label><input type="text" data-field="hariTanggal" value="${esc(d.hariTanggal)}" /></div>
+          ${comboField('Pemimpin Lian Gong', 'pemimpin', d.pemimpin)}
+          <div class="field full check-row">
+            <label><input type="checkbox" data-check="adaSharing" ${d.adaSharing?'checked':''} /> Ada Sharing/Diskusi</label>
+            <label><input type="checkbox" data-check="adaRapat" ${d.adaRapat?'checked':''} /> Ada Rapat Pengurus</label>
+          </div>
+          ${d.adaSharing ? `<div class="field full"><label>Topik Sharing</label><input type="text" data-field="topikSharing" value="${esc(d.topikSharing)}" /></div>` : ''}
+          ${d.adaRapat ? `${comboField('Ketua Rapat', 'ketuaRapat', d.ketuaRapat)}<div class="field"><label>Agenda Rapat</label><input type="text" data-field="agendaRapat" value="${esc(d.agendaRapat)}" /></div>` : ''}
+          <div class="section-divider">Catatan Kehadiran (Opsional)</div>
+          <div class="field"><label>Jumlah Kehadiran (umat)</label><input type="number" min="0" data-field="jumlahHadir" value="${esc(d.jumlahHadir)}" /></div>
+          <div class="field full"><label>Kutipan Tao <button type="button" class="btn-sm" data-action="random-quote">🎲 Acak</button></label><textarea data-field="kutipan">${esc(d.kutipan)}</textarea></div>
+          ${photoSectionHtml()}
+        `;
+      } else {
+        $('dynamicForm').innerHTML = `
+          <div class="field"><label>Judul Acara</label><input type="text" data-field="judulAcara" value="${esc(d.judulAcara)}" /></div>
+          <div class="field"><label>Tahun</label><input type="text" data-field="tahun" value="${esc(d.tahun)}" /></div>
+          <div class="field full"><label>Deskripsi / Makna</label><textarea data-field="deskripsi">${esc(d.deskripsi)}</textarea></div>
+          <div class="field"><label>Dewa Thay Sui (Hanzi)</label><input type="text" data-field="thaySuiHanzi" value="${esc(d.thaySuiHanzi)}" /></div>
+          <div class="field"><label>Pinyin Thay Sui</label><input type="text" data-field="thaySuiPinyin" value="${esc(d.thaySuiPinyin)}" /></div>
+          <div class="field full"><label>Shio Jiong</label><input type="text" data-field="shioJiong" value="${esc(d.shioJiong)}" /></div>
+          <div class="field full"><label>Kontak Pendaftaran</label><textarea data-field="kontak">${esc(d.kontak)}</textarea></div>
+          <div class="field"><label>Bank &amp; No. Rekening</label><input type="text" data-field="bank" value="${esc(d.bank)}" /></div>
+          <div class="field"><label>Atas Nama</label><input type="text" data-field="pemilikRek" value="${esc(d.pemilikRek)}" /></div>
+          ${photoSectionHtml()}
+        `;
+      }
+    }
+
+    function getJenisTitle(d) {
+      if (d.jenis === 'Hari Kebesaran Dewa/Dewi' && d.namaDewa) return `Hari Kebesaran ${d.namaDewa}`;
+      return d.jenis || 'Sembahyang Bersama';
+    }
+
+    function generateMessage() {
+      const f = state.settings.footer;
+      const tab = state.activeTab;
+      const d = state.data[tab];
+
+      if (tab === 'undangan_sembahyang') {
+        const j = getJenisTitle(d);
+        let acara = d.adaCiangtao
+          ? `• ${d.waktuSesi} WIB : Sembahyang Bersama ${j}\n• ${d.waktuCiangtao} WIB – Selesai : ${d.jenisSesi}\n  Tema: _“${d.tema}”_\n  Pembicara: *${d.pembicara}*`
+          : `• Pukul ${d.waktu} WIB : Sembahyang Bersama ${j}`;
+        if (d.adaHadiah) acara += `\n• Pembagian hadiah bagi peserta yang beruntung.`;
+        if (d.adaBuah) acara += `\n• Pada akhir acara, akan dilakukan pembagian buah-buahan kepada umat yang hadir.`;
+        return `🏮 *INFO CENTER TAOKWAN SINAR SEJATI BINJAI* 🏮\n\nDa Jia Xue Dao Hao!\n\nMari kita luangkan waktu untuk bersama-sama mengikuti *Sembahyang Bersama ${j}*, *${d.hanzi}* (_${d.pinyin}_), yang akan dilaksanakan pada:\n\n🗓️ Hari/Tanggal : *${d.hariTanggal}*\n🕗 Waktu        : *Pukul ${d.waktu} WIB*\n📍 Tempat       : *Taokwan Sinar Sejati, Binjai*\n\n*Rangkaian Acara:*\n${acara}\n\nMari bersama-sama meluangkan waktu untuk bersembahyang, mempererat kebersamaan, serta memperdalam pemahaman dalam perjalanan Siu Tao kita.\n\n*NB:* Harap berpakaian rapi dan sopan.\n\n🙏 Xie Xie 🙏\n\n${f}`;
+      }
+
+      if (tab === 'laporan_sembahyang') {
+        const sesi = d.adaSesi ? `\nSetelah upacara sembahyang, acara dilanjutkan dengan sesi ${d.jenisSesi} yang mengangkat tema _“${d.tema}”_ yang dibawakan oleh *${d.pembicara}*.\n` : '';
+        const buah = d.adaBuah ? `\nSebagai penutup, dilakukan pembagian buah-buahan kepada seluruh umat yang hadir.\n` : '';
+        const hadir = d.jumlahHadir ? `\n*Kehadiran:* ${d.jumlahHadir} umat\n` : '';
+        return `🏮 *INFO CENTER TAOKWAN SINAR SEJATI BINJAI* 🏮\n\nDa Jia Xue Dao Hao!\n\nKegiatan Sembahyang Bersama pada *${d.hanzi}* – _${d.pinyin}_ telah dilaksanakan di Taokwan Zheng Shan Gong – Sinar Sejati Binjai pada hari *${d.hariTanggal}*.\n\n*Susunan Petugas Upacara:*\n• Pemimpin Upacara : *${d.pemimpin}*\n• MC               : *${d.mc}*\n• Pembaca Doa Shang Xiang Zan : *${d.shangXiang}*\n• Pembaca Arti Doa : *${d.artiDoa}*\n\nSeluruh rangkaian upacara berlangsung dengan lancar dan khidmat.\n${sesi}${buah}${hadir}\nSemoga seluruh Taoyu yang hadir senantiasa diberikan berkah Wu Fu yang melimpah.\n\n> _“${d.kutipan}”_\n> *(${d.sumberKutipan})*\n\n謝神恩 🙏\nXie Shen En 🙏\n\n${f}`;
+      }
+
+      if (tab === 'undangan_liangong') {
+        const judul = d.adaSharing ? `Lian Gong Bersama & ${d.labelSesi}` : 'Lian Gong Bersama';
+        const sh = d.adaSharing ? `\n• *${d.waktuSharing} – Selesai* : _${d.labelSesi}_` : '';
+        return `*INFO CENTER TAOKWAN SINAR SEJATI BINJAI*\n\n*Da Jia Xue Dao Hao!*\n\nMari kita luangkan waktu untuk mengikuti kegiatan rutin:\n📌 *${judul}*\n\n🗓️ Hari/Tanggal : *${d.hariTanggal}*\n⏲️ Waktu        :\n• *${d.waktuLianGong} WIB* : _Lian Gong Bersama_${sh}\n📍 Tempat       : *Taokwan Zheng Shan Gong – Sinar Sejati Binjai*\n\n*NB:* Harap berpakaian rapi dan sopan.\n\nTerima kasih,\nXie Shen En 🙏\n\n${f}`;
+      }
+
+      if (tab === 'laporan_liangong') {
+        const sh = d.adaSharing ? `\nSetelah sesi Lian Gong selesai, acara dilanjutkan dengan sesi sharing dan diskusi bersama dengan topik _“${d.topikSharing}”_.\n` : '';
+        const rp = d.adaRapat ? `\nPada hari yang sama, kegiatan dilanjutkan dengan *Rapat Pengurus* yang dipimpin oleh ketua taokwan *${d.ketuaRapat}* membahas mengenai _“${d.agendaRapat}”_.\n` : '';
+        const hadir = d.jumlahHadir ? `\n*Kehadiran:* ${d.jumlahHadir} umat\n` : '';
+        return `*INFO CENTER TAOKWAN SINAR SEJATI BINJAI*\n\nDa Jia Xue Dao Hao!\n\nKegiatan rutin *Lian Gong Bersama* di Taokwan Zheng Shan Gong (Taokwan Sinar Sejati Binjai) telah dilaksanakan pada *${d.hariTanggal}*, dipimpin oleh *${d.pemimpin}*.\n${sh}${rp}${hadir}\n> _“${d.kutipan}”_\n\nSemoga kegiatan rutin ini dapat memberikan manfaat serta semakin memantapkan langkah kita dalam proses Siu Tao.\n\nXie Shen En 🙏\n\n${f}`;
+      }
+
+      return `📣 *INFO CENTER TAOKWAN SINAR SEJATI BINJAI*\n\n🙏 Da Jia Xue Dao Hao!\n\n✨ *KABAR GEMBIRA!* ✨\n\nPendaftaran *${d.judulAcara}* kini telah dibuka!\nPendaftaran dapat dilakukan untuk perorangan maupun perusahaan.\n\n${d.deskripsi}\n\n🙏 *Dewa Thay Sui Tahun ${d.tahun}:*\n*${d.thaySuiHanzi}* (_${d.thaySuiPinyin}_)\n\n*Shio yang termasuk jiong Tahun ${d.tahun}:*\n${d.shioJiong}\n\n📱 *Pendaftaran melalui WhatsApp/SMS:*\n${d.kontak}\n\n💰 *Pembayaran:*\n${d.bank}\na.n. ${d.pemilikRek}\n\n🙏 謝神恩，功德無量\n*Xiè Shén Ēn, Gōng Dé Wú Liàng*\n\n${f}`;
+    }
+
+    function renderPreview() {
+      $('waPreview').textContent = generateMessage();
+      const b = $('detectedBadge');
+      if (state.activeTab === 'undangan_sembahyang') {
+        b.textContent = state.data.undangan_sembahyang.jenis;
+        b.className = 'badge badge-red';
+      } else {
+        b.textContent = currentUser ? 'Cloud Aktif' : 'Lokal';
+        b.className = 'badge';
+      }
+    }
+
+    function buildGCalUrl() {
+      const tab = state.activeTab;
+      const d = state.data[tab];
+      const iso = d.isoDate || '2026-12-23';
+      const [y, m, day] = iso.split('-');
+      const timeStr = (tab === 'undangan_liangong' ? (d.waktuLianGong || '20.00') : (d.waktu || '20.00')).match(/\d{1,2}[:.]\d{2}/)?.[0] || '20.00';
+      const [hh, mm] = timeStr.replace('.', ':').split(':').map(Number);
+      const pad = n => String(n).padStart(2, '0');
+      const start = `${y}${m}${day}T${pad(hh)}${pad(mm)}00`;
+      const end = `${y}${m}${day}T${pad((hh + 2) % 24)}${pad(mm)}00`;
+      const title = tab === 'undangan_sembahyang' ? `Sembahyang Bersama ${getJenisTitle(d)}` : (tab === 'undangan_liangong' ? 'Lian Gong Bersama' : TEMPLATES.find(t => t.id === tab).label);
+      const params = new URLSearchParams({
+        action: 'TEMPLATE', text: `${title} - Taokwan Sinar Sejati`,
+        dates: `${start}/${end}`, ctz: 'Asia/Jakarta',
+        location: 'Taokwan Sinar Sejati, Jl. Pattimura No. 55, Binjai',
+        details: generateMessage().slice(0, 900)
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function renderSchedule() {
+      const year = parseInt($('scheduleYear').value, 10) || 2026;
+      const items = [];
+      const cur = new Date(year, 0, 1);
+      while (cur.getFullYear() === year) {
+        const { day } = getLunarParts(cur);
+        if (day === 1 || day === 15) {
+          const iso = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+          const l = isoToLunar(iso);
+          items.push({ iso, indo: formatIndoDate(iso), jenis: day === 1 ? 'Ce It' : 'Cap Goh', hanzi: l.hanzi, pinyin: l.pinyin });
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      $('scheduleGrid').innerHTML = items.map(it => `
+        <div class="schedule-card" data-action="pick-schedule" data-iso="${it.iso}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="font-size:12.5px;">${it.indo}</strong>
+            <span class="badge ${it.jenis==='Cap Goh'?'badge-red':''}">${it.jenis}</span>
+          </div>
+          <div style="font-size:13px;color:var(--cinnabar);font-weight:600;">${it.hanzi}</div>
+          <div style="font-size:11px;color:var(--ink-muted);">${it.pinyin}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderQuotes() {
+      $('quoteList').innerHTML = state.quotes.map((q, i) => `
+        <div class="list-item">
+          <div class="list-item-main">
+            ${q.hanzi ? `<div style="color:var(--cinnabar);font-weight:600;margin-bottom:3px;">${esc(q.hanzi)} <button type="button" class="btn-sm" data-action="speak" data-text="${esc(q.hanzi)}">🔊</button></div>` : ''}
+            <div>“${esc(q.text)}”</div>
+            <div class="list-item-sub">${esc(q.source)}</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-direction:column;">
+            <button type="button" class="btn-sm btn-primary" data-action="apply-quote" data-idx="${i}">Pakai</button>
+            <button type="button" class="btn-sm" data-action="edit-quote" data-idx="${i}">Edit</button>
+            <button type="button" class="btn-sm" data-action="del-quote" data-idx="${i}">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistory() {
+      if (!state.history.length) {
+        $('historyList').innerHTML = '<p style="font-size:13px;color:var(--ink-muted);">Belum ada riwayat tersimpan.</p>';
+        return;
+      }
+      $('historyList').innerHTML = state.history.map((h, i) => `
+        <div class="list-item">
+          <div class="list-item-main">
+            <strong>${esc(h.label)}</strong> <span class="badge">${esc(h.date)}</span>
+            ${(h.dataSnapshot?.photos?.length) ? `<span class="badge badge-red">📷 ${h.dataSnapshot.photos.length}</span>` : ''}
+            <div class="list-item-sub">${esc(h.preview)}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-sm btn-jade" data-action="restore-history" data-idx="${i}">Muat</button>
+            <button type="button" class="btn-sm" data-action="del-history" data-idx="${i}">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function computeStats() {
+      const mFilter = $('statsMonth').value;
+      const yFilter = parseInt($('statsYear').value, 10);
+      const map = {};
+      let totalEvents = 0, totalAttendance = 0;
+      const add = (name, role) => {
+        const n = (name || '').trim();
+        if (!n) return;
+        if (!map[n]) map[n] = { name: n, sembahyang: 0, liangong: 0, ciangtao: 0, total: 0 };
+        map[n][role]++; map[n].total++;
+      };
+      for (const h of state.history) {
+        const snap = h.dataSnapshot || {};
+        if (!snap.isoDate) continue;
+        const [y, m] = snap.isoDate.split('-').map(Number);
+        if (y !== yFilter) continue;
+        if (mFilter !== 'all' && (m - 1) !== parseInt(mFilter, 10)) continue;
+        totalEvents++;
+        totalAttendance += parseInt(snap.jumlahHadir, 10) || 0;
+        if (h.tab === 'laporan_sembahyang') {
+          add(snap.pemimpin, 'sembahyang'); add(snap.mc, 'sembahyang');
+          add(snap.shangXiang, 'sembahyang'); add(snap.artiDoa, 'sembahyang');
+          if (snap.adaSesi) add(snap.pembicara, 'ciangtao');
+        } else if (h.tab === 'laporan_liangong') {
+          add(snap.pemimpin, 'liangong');
+        }
+      }
+      const rows = Object.values(map).sort((a, b) => b.total - a.total);
+      return { rows, totalEvents, totalAttendance };
+    }
+
+    function renderStats() {
+      const { rows, totalEvents, totalAttendance } = computeStats();
+      $('statsSummary').innerHTML = `
+        <div class="stat-box"><div class="num">${totalEvents}</div><div class="lbl">Kegiatan Tercatat</div></div>
+        <div class="stat-box"><div class="num">${rows.length}</div><div class="lbl">Pengurus Bertugas</div></div>
+        <div class="stat-box"><div class="num">${totalAttendance}</div><div class="lbl">Total Kehadiran Tercatat</div></div>
+      `;
+      if (!rows.length) {
+        $('statsTableWrap').innerHTML = '<p style="font-size:12.5px;color:var(--ink-muted);">Belum ada data laporan pada periode ini.</p>';
+        return;
+      }
+      $('statsTableWrap').innerHTML = `
+        <table>
+          <thead><tr><th>Nama Pengurus</th><th>Sembahyang</th><th>Lian Gong</th><th>Ciangtao/Sharing</th><th>Total</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${r.sembahyang}</td><td>${r.liangong}</td><td>${r.ciangtao}</td><td><strong>${r.total}</strong></td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function populatePosterPhotos() {
+      const photos = state.data[state.activeTab].photos || [];
+      $('posterPhoto').innerHTML = `<option value="-1">— Tanpa Foto —</option>` + photos.map((p, i) => `<option value="${i}">Foto ${i+1}${p.caption?': '+esc(p.caption):''}</option>`).join('');
+      if (photos.length) $('posterPhoto').value = '0';
+    }
+
+    function drawPoster() {
+      const size = $('posterSize').value;
+      const theme = $('posterTheme').value;
+      const photoIdx = parseInt($('posterPhoto').value, 10);
+      const c = $('posterCanvas');
+      c.width = 720; c.height = size === '9:16' ? 1280 : 900;
+      const ctx = c.getContext('2d'), W = c.width, H = c.height;
+      const pal = theme === 'night'
+        ? { bg1: '#1c2024', bg2: '#121518', ink: '#f2ede3', muted: '#b3aba0', accent: '#e05a4d', mtn: 'rgba(77,154,135,0.22)' }
+        : theme === 'jade'
+          ? { bg1: '#eff6f3', bg2: '#ddeae4', ink: '#1e2e2a', muted: '#526963', accent: '#a63429', mtn: 'rgba(42,92,80,0.16)' }
+          : { bg1: '#f8f2e4', bg2: '#ede3cf', ink: '#2b2723', muted: '#6e655b', accent: '#a63429', mtn: 'rgba(63,111,99,0.15)' };
+
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, pal.bg1); g.addColorStop(1, pal.bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = pal.mtn;
+      ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H-190); ctx.quadraticCurveTo(220, H-290, 440, H-170); ctx.quadraticCurveTo(600, H-250, W, H-160); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = pal.accent; ctx.lineWidth = 4; ctx.strokeRect(28, 28, W-56, H-56);
+      ctx.fillStyle = pal.accent; ctx.fillRect(W/2-34, 62, 68, 68);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 40px serif'; ctx.textAlign = 'center'; ctx.fillText('正', W/2, 110);
+      ctx.fillStyle = pal.accent; ctx.font = 'bold 24px sans-serif'; ctx.fillText('INFO CENTER', W/2, 168);
+      ctx.fillStyle = pal.ink; ctx.font = 'bold 28px sans-serif'; ctx.fillText('TAOKWAN SINAR SEJATI BINJAI', W/2, 206);
+      ctx.fillStyle = pal.muted; ctx.font = '18px sans-serif'; ctx.fillText('正善宫 · Zheng Shan Gong', W/2, 236);
+
+      const d = state.data[state.activeTab];
+      let y = 300;
+      ctx.fillStyle = pal.ink; ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(TEMPLATES.find(t => t.id === state.activeTab).label.toUpperCase(), W/2, y); y += 44;
+      if (d.hariTanggal) { ctx.fillStyle = pal.accent; ctx.font = 'bold 24px sans-serif'; ctx.fillText(d.hariTanggal, W/2, y); y += 36; }
+      if (d.hanzi) { ctx.fillStyle = pal.ink; ctx.font = 'bold 28px serif'; ctx.fillText(d.hanzi, W/2, y); y += 30; ctx.fillStyle = pal.muted; ctx.font = 'italic 18px sans-serif'; ctx.fillText(d.pinyin || '', W/2, y); y += 38; }
+      if (d.tema) { ctx.fillStyle = pal.ink; ctx.font = 'italic 21px sans-serif'; ctx.fillText(`“${d.tema.slice(0, 48)}”`, W/2, y); y += 34; }
+      if (d.pembicara) { ctx.fillStyle = pal.accent; ctx.font = 'bold 20px sans-serif'; ctx.fillText(`Pembicara: ${d.pembicara}`, W/2, y); y += 36; }
+
+      const finish = () => {
+        ctx.fillStyle = pal.ink; ctx.font = 'bold 17px sans-serif'; ctx.fillText('Jl. Pattimura No. 55, Binjai', W/2, H-78);
+        ctx.fillStyle = pal.muted; ctx.font = '15px sans-serif'; ctx.fillText('IG: https://bit.ly/4qHDX1E', W/2, H-52);
+      };
+
+      const photo = (d.photos || [])[photoIdx];
+      if (photoIdx >= 0 && photo) {
+        const img = new Image();
+        img.onload = () => {
+          const boxW = 540, boxH = size === '9:16' ? 420 : 280;
+          const x = (W - boxW) / 2, py = Math.min(y + 10, H - boxH - 115);
+          ctx.drawImage(img, x, py, boxW, boxH);
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.strokeRect(x, py, boxW, boxH);
+          finish();
+        };
+        img.src = photo.dataUrl;
+      } else {
+        finish();
+      }
+    }
+
+    function printReportPdf() {
+      const photos = state.data[state.activeTab].photos || [];
+      const w = window.open('', '_blank');
+      if (!w) return showToast('Izinkan popup untuk cetak/PDF.');
+      const photoHtml = photos.length ? `<div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">${photos.map(p => `<figure style="margin:0;border:1px solid #ccc;padding:6px;border-radius:6px;"><img src="${p.dataUrl}" style="width:100%;height:190px;object-fit:cover;border-radius:4px;" /><figcaption style="font-size:11px;color:#555;margin-top:4px;text-align:center;">${esc(p.caption)}</figcaption></figure>`).join('')}</div>` : '';
+      w.document.write(`<!DOCTYPE html><html><head><title>Laporan Taokwan</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222;}pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.55;}</style></head><body><h2 style="margin:0;color:#a63429;">正善宫 · Taokwan Sinar Sejati Binjai</h2><hr/><pre>${esc(generateMessage())}</pre>${photoHtml}<script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+      w.document.close();
+    }
+
+    function compressImage(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 800, scale = Math.min(1, maxW / img.width);
+            const c = document.createElement('canvas');
+            c.width = img.width * scale; c.height = img.height * scale;
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ---- SUPABASE SYNC ----
+    function initSupabase() {
+      if (!window.supabase) return;
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      sb.auth.getSession().then(({ data }) => {
+        setCloudUser(data?.session?.user || null);
+      });
+      sb.auth.onAuthStateChange((_ev, session) => {
+        setCloudUser(session?.user || null);
+      });
+    }
+
+    function setCloudUser(user) {
+      currentUser = user;
+      $('cloudDot').classList.toggle('on', !!user);
+      $('cloudStatusText').textContent = user ? 'Cloud Aktif' : 'Cloud / Login';
+      $('cloudLoggedOut').style.display = user ? 'none' : 'block';
+      $('cloudLoggedIn').style.display = user ? 'block' : 'none';
+      $('cloudUserEmail').textContent = user?.email || '';
+      if (user) {
+        pullFromCloud();
+        subscribeRealtime();
+      } else if (realtimeChannel && sb) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      renderPreview();
+    }
+
+    function subscribeRealtime() {
+      if (!sb || realtimeChannel) return;
+      realtimeChannel = sb.channel('taokwan-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, () => pullFromCloud(true))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'quotes' }, () => pullFromCloud(true))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'history_logs' }, () => pullFromCloud(true))
+        .subscribe();
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!sb || !currentUser) return;
+      try {
+        const [{ data: s }, { data: q }, { data: h }] = await Promise.all([
+          sb.from('app_settings').select('*').eq('id', 1).maybeSingle(),
+          sb.from('quotes').select('*').order('id', { ascending: true }),
+          sb.from('history_logs').select('*').order('created_at', { ascending: false }).limit(50)
+        ]);
+        if (s) {
+          state.settings = {
+            theme: s.theme || state.settings.theme,
+            lunarPrefix: s.lunar_prefix || state.settings.lunarPrefix,
+            classicFormat: s.classic_format || state.settings.classicFormat,
+            footer: s.footer || state.settings.footer,
+            staff: Array.isArray(s.staff) && s.staff.length ? s.staff : state.settings.staff
+          };
+          applyTheme(state.settings.theme);
+          hydrateSettingsUI();
+        }
+        if (Array.isArray(q) && q.length) {
+          state.quotes = q.map(r => ({ id: r.id, hanzi: r.hanzi || '', text: r.text, source: r.source || '' }));
+        }
+        if (Array.isArray(h)) {
+          state.history = h.map(r => ({
+            id: r.id, tab: r.tab, label: r.label,
+            date: r.event_date || new Date(r.created_at).toLocaleString('id-ID'),
+            preview: r.preview || '', dataSnapshot: r.data_snapshot || {}
+          }));
+        }
+        saveLocal(); renderForm(); renderPreview();
+        if (!silent) showToast('Data Cloud berhasil disinkronkan!');
+      } catch (e) {
+        if (!silent) showToast('Gagal menarik data Cloud.');
+      }
+    }
+
+    async function pushSettingsToCloud() {
+      if (!sb || !currentUser) return;
+      await sb.from('app_settings').upsert({
+        id: 1,
+        theme: state.settings.theme,
+        lunar_prefix: state.settings.lunarPrefix,
+        classic_format: state.settings.classicFormat,
+        footer: state.settings.footer,
+        staff: state.settings.staff,
+        updated_at: new Date().toISOString()
+      });
+    }
+
+    async function pushAllToCloud() {
+      if (!sb || !currentUser) return;
+      await pushSettingsToCloud();
+      for (const q of state.quotes) {
+        if (!q.id) await sb.from('quotes').insert({ hanzi: q.hanzi, text: q.text, source: q.source });
+      }
+      showToast('Data pengaturan & kutipan diunggah ke Cloud!');
+      pullFromCloud(true);
+    }
+
+    function hydrateSettingsUI() {
+      $('setTheme').value = state.settings.theme;
+      $('setLunarPrefix').value = state.settings.lunarPrefix;
+      $('setClassicFormat').value = state.settings.classicFormat;
+      $('setFooter').value = state.settings.footer;
+      $('setStaff').value = (state.settings.staff || []).join('\n');
+      $('posterTheme').value = state.settings.theme;
+    }
+
+    function openModal(id) {
+      if (id === 'scheduleModal') renderSchedule();
+      if (id === 'quoteModal') renderQuotes();
+      if (id === 'historyModal') renderHistory();
+      if (id === 'statsModal') renderStats();
+      if (id === 'settingsModal') hydrateSettingsUI();
+      if (id === 'posterModal') { populatePosterPhotos(); drawPoster(); }
+      $(id).classList.add('open');
+    }
+
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    // ---- INIT & EVENTS ----
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLocal();
+      applyTheme(state.settings.theme);
+      hydrateSettingsUI();
+      renderTabs();
+      renderForm();
+      renderPreview();
+      $('historyCount').textContent = state.history.length;
+      initSupabase();
+
+      document.body.addEventListener('click', async e => {
+        const el = e.target.closest('[data-action]');
+        if (!el) {
+          document.querySelectorAll('.combo-menu.open').forEach(m => m.classList.remove('open'));
+          return;
+        }
+        const a = el.dataset.action;
+        if (a === 'open-modal') return openModal(el.dataset.target);
+        if (a === 'close-modal') return closeModal(el.dataset.target);
+        if (a === 'switch-tab') { state.activeTab = el.dataset.tab; renderTabs(); renderForm(); renderPreview(); return; }
+        if (a === 'toggle-combo') {
+          const menu = $('combo_' + el.dataset.key);
+          const wasOpen = menu.classList.contains('open');
+          document.querySelectorAll('.combo-menu.open').forEach(m => m.classList.remove('open'));
+          if (!wasOpen) menu.classList.add('open');
+          return;
+        }
+        if (a === 'pick-combo') {
+          state.data[state.activeTab][el.dataset.key] = el.dataset.val;
+          saveLocal(); renderForm(); renderPreview(); return;
+        }
+        if (a === 'speak') return speakZh(el.dataset.text);
+        if (a === 'copy-msg') return navigator.clipboard.writeText(generateMessage()).then(() => showToast('Pesan disalin!'));
+        if (a === 'open-wa') return window.open('https://wa.me/?text=' + encodeURIComponent(generateMessage()), '_blank');
+        if (a === 'open-gcal') return window.open(buildGCalUrl(), '_blank');
+        if (a === 'copy-gcal') return navigator.clipboard.writeText(buildGCalUrl()).then(() => showToast('Link Google Calendar disalin!'));
+        if (a === 'open-poster') return openModal('posterModal');
+        if (a === 'download-poster') {
+          const link = document.createElement('a');
+          link.download = `info-taokwan-${state.activeTab}.png`;
+          link.href = $('posterCanvas').toDataURL('image/png');
+          link.click(); return showToast('Poster PNG diunduh!');
+        }
+        if (a === 'print-pdf') return printReportPdf();
+        if (a === 'to-report') {
+          const s = state.data.undangan_sembahyang, r = state.data.laporan_sembahyang;
+          Object.assign(r, { isoDate: s.isoDate, hariTanggal: s.hariTanggal, hanzi: s.hanzi, pinyin: s.pinyin, adaSesi: s.adaCiangtao, jenisSesi: s.jenisSesi, tema: s.tema, pembicara: s.pembicara, adaBuah: s.adaBuah });
+          state.activeTab = 'laporan_sembahyang';
+          saveLocal(); renderTabs(); renderForm(); renderPreview(); return showToast('Dipindahkan ke Laporan!');
+        }
+        if (a === 'save-history') {
+          const entry = {
+            tab: state.activeTab,
+            label: TEMPLATES.find(t => t.id === state.activeTab).label,
+            date: new Date().toLocaleString('id-ID'),
+            preview: generateMessage().slice(0, 130) + '…',
+            dataSnapshot: structuredClone(state.data[state.activeTab])
+          };
+          if (sb && currentUser) {
+            const { data } = await sb.from('history_logs').insert({
+              tab: entry.tab, label: entry.label, event_date: entry.date,
+              preview: entry.preview, data_snapshot: entry.dataSnapshot
+            }).select().single();
+            if (data) entry.id = data.id;
+          }
+          state.history.unshift(entry);
+          saveLocal(); return showToast('Disimpan ke Riwayat!');
+        }
+        if (a === 'restore-history') {
+          const h = state.history[+el.dataset.idx];
+          if (!h) return;
+          state.activeTab = h.tab; state.data[h.tab] = structuredClone(h.dataSnapshot);
+          saveLocal(); closeModal('historyModal'); renderTabs(); renderForm(); renderPreview();
+          return showToast('Riwayat dimuat!');
+        }
+        if (a === 'del-history') {
+          const idx = +el.dataset.idx, h = state.history[idx];
+          if (sb && currentUser && h?.id) await sb.from('history_logs').delete().eq('id', h.id);
+          state.history.splice(idx, 1); saveLocal(); renderHistory(); return;
+        }
+        if (a === 'clear-history') {
+          if (sb && currentUser) await sb.from('history_logs').delete().neq('id', 0);
+          state.history = []; saveLocal(); renderHistory(); return;
+        }
+        if (a === 'pick-schedule') {
+          state.activeTab = 'undangan_sembahyang';
+          const iso = el.dataset.iso, d = state.data.undangan_sembahyang, l = isoToLunar(iso);
+          d.isoDate = iso; d.hariTanggal = formatIndoDate(iso); d.hanzi = l.hanzi; d.pinyin = l.pinyin;
+          d.jenis = l.day === 1 ? 'Ce It' : l.day === 15 ? 'Cap Goh' : 'Sembahyang Khusus';
+          saveLocal(); closeModal('scheduleModal'); renderTabs(); renderForm(); renderPreview();
+          return showToast(`Tanggal diisi: ${l.hanzi}`);
+        }
+        if (a === 'save-settings') {
+          state.settings.theme = $('setTheme').value;
+          state.settings.lunarPrefix = $('setLunarPrefix').value;
+          state.settings.classicFormat = $('setClassicFormat').value;
+          state.settings.footer = $('setFooter').value;
+          state.settings.staff = $('setStaff').value.split('\n').map(x => x.trim()).filter(Boolean);
+          applyTheme(state.settings.theme);
+          saveLocal();
+          await pushSettingsToCloud();
+          renderForm(); renderPreview();
+          return showToast('Pengaturan disimpan!');
+        }
+        if (a === 'export-backup') {
+          const blob = new Blob([JSON.stringify({ settings: state.settings, quotes: state.quotes, history: state.history, data: state.data }, null, 2)], { type: 'application/json' });
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob); link.download = `taokwan-backup-${new Date().toISOString().slice(0,10)}.json`;
+          link.click(); return showToast('Backup JSON diunduh!');
+        }
+        if (a === 'trigger-import') return $('importFile').click();
+        if (a === 'trigger-photo') return $('photoInput').click();
+        if (a === 'del-photo') {
+          state.data[state.activeTab].photos.splice(+el.dataset.idx, 1);
+          saveLocal(); renderForm(); return;
+        }
+        if (a === 'open-lightbox') {
+          const p = state.data[state.activeTab].photos[+el.dataset.idx];
+          if (!p) return;
+          $('lightboxImg').src = p.dataUrl;
+          $('lightboxTitle').textContent = p.caption || 'Foto Dokumentasi';
+          return openModal('lightboxModal');
+        }
+        if (a === 'save-quote') {
+          const hanzi = $('qHanzi').value.trim(), text = $('qText').value.trim(), source = $('qSource').value.trim();
+          if (!text) return showToast('Teks kutipan wajib diisi.');
+          if (editingQuoteIndex >= 0) {
+            const old = state.quotes[editingQuoteIndex];
+            state.quotes[editingQuoteIndex] = { ...old, hanzi, text, source };
+            if (sb && currentUser && old.id) await sb.from('quotes').update({ hanzi, text, source }).eq('id', old.id);
+            editingQuoteIndex = -1; $('qSaveBtn').textContent = '➕ Tambah Kutipan'; $('qCancelBtn').style.display = 'none';
+          } else {
+            const item = { hanzi, text, source };
+            if (sb && currentUser) {
+              const { data } = await sb.from('quotes').insert(item).select().single();
+              if (data) item.id = data.id;
+            }
+            state.quotes.push(item);
+          }
+          $('qHanzi').value = ''; $('qText').value = ''; $('qSource').value = '';
+          saveLocal(); renderQuotes(); return showToast('Kutipan disimpan!');
+        }
+        if (a === 'edit-quote') {
+          const i = +el.dataset.idx, q = state.quotes[i];
+          editingQuoteIndex = i;
+          $('qHanzi').value = q.hanzi || ''; $('qText').value = q.text || ''; $('qSource').value = q.source || '';
+          $('qSaveBtn').textContent = '💾 Simpan Perubahan'; $('qCancelBtn').style.display = 'inline-flex'; return;
+        }
+        if (a === 'cancel-quote-edit') {
+          editingQuoteIndex = -1; $('qHanzi').value = ''; $('qText').value = ''; $('qSource').value = '';
+          $('qSaveBtn').textContent = '➕ Tambah Kutipan'; $('qCancelBtn').style.display = 'none'; return;
+        }
+        if (a === 'del-quote') {
+          const i = +el.dataset.idx, q = state.quotes[i];
+          if (sb && currentUser && q?.id) await sb.from('quotes').delete().eq('id', q.id);
+          state.quotes.splice(i, 1); saveLocal(); renderQuotes(); return;
+        }
+        if (a === 'apply-quote' || a === 'random-quote') {
+          const q = a === 'random-quote' ? state.quotes[Math.floor(Math.random() * state.quotes.length)] : state.quotes[+el.dataset.idx];
+          if (!q) return;
+          if (state.activeTab === 'laporan_sembahyang') { state.data.laporan_sembahyang.kutipan = q.text; state.data.laporan_sembahyang.sumberKutipan = q.source; }
+          else if (state.activeTab === 'laporan_liangong') state.data.laporan_liangong.kutipan = q.text;
+          saveLocal(); closeModal('quoteModal'); renderForm(); renderPreview(); return showToast('Kutipan diterapkan!');
+        }
+        if (a === 'copy-stats') {
+          const { rows, totalEvents, totalAttendance } = computeStats();
+          const lines = rows.map(r => `• ${r.name}: ${r.total}x (Sembahyang ${r.sembahyang}, Lian Gong ${r.liangong}, Ciangtao ${r.ciangtao})`);
+          const txt = `*Rekap Tugas Taokwan Sinar Sejati Binjai*\nKegiatan: ${totalEvents} | Kehadiran: ${totalAttendance} umat\n\n${lines.join('\n') || 'Belum ada data.'}`;
+          return navigator.clipboard.writeText(txt).then(() => showToast('Rekap tugas disalin!'));
+        }
+        if (a === 'cloud-login') {
+          if (!sb) return showToast('SDK Supabase belum termuat.');
+          const { error } = await sb.auth.signInWithPassword({ email: $('loginEmail').value.trim(), password: $('loginPassword').value });
+          if (error) return showToast('Login gagal: ' + error.message);
+          return showToast('Berhasil masuk ke Cloud!');
+        }
+        if (a === 'cloud-logout') {
+          if (sb) await sb.auth.signOut();
+          return showToast('Keluar dari Cloud.');
+        }
+        if (a === 'cloud-pull') return pullFromCloud();
+        if (a === 'cloud-push-all') return pushAllToCloud();
+      });
+
+      $('dynamicForm').addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.field) {
+          state.data[state.activeTab][t.dataset.field] = t.value;
+          if (t.dataset.hanziSync) {
+            const py = Array.from(t.value).map(ch => HANZI_TO_PINYIN[ch]).filter(Boolean).join(' ');
+            if (py) { state.data[state.activeTab].pinyin = py; if ($('pinyinInput')) $('pinyinInput').value = py; }
+          }
+          saveLocal(); renderPreview();
+        } else if (t.dataset.photoCaption !== undefined) {
+          state.data[state.activeTab].photos[+t.dataset.photoCaption].caption = t.value;
+          saveLocal();
+        }
+      });
+
+      $('dynamicForm').addEventListener('change', async e => {
+        const t = e.target;
+        if (t.id === 'photoInput' && t.files?.length) {
+          const arr = state.data[state.activeTab].photos || (state.data[state.activeTab].photos = []);
+          for (const f of t.files) {
+            const dataUrl = await compressImage(f);
+            arr.push({ dataUrl, caption: '' });
+          }
+          saveLocal(); renderForm(); showToast('Foto ditambahkan!');
+        } else if (t.dataset.check) {
+          state.data[state.activeTab][t.dataset.check] = t.checked;
+          saveLocal(); renderForm(); renderPreview();
+        } else if (t.dataset.rerender) {
+          state.data[state.activeTab][t.dataset.field] = t.value;
+          saveLocal(); renderForm(); renderPreview();
+        } else if (t.dataset.dateLunar && t.value) {
+          const d = state.data[state.activeTab], l = isoToLunar(t.value);
+          d.isoDate = t.value; d.hariTanggal = formatIndoDate(t.value); d.hanzi = l.hanzi; d.pinyin = l.pinyin;
+          if (state.activeTab === 'undangan_sembahyang') d.jenis = l.day === 1 ? 'Ce It' : l.day === 15 ? 'Cap Goh' : d.jenis;
+          saveLocal(); renderForm(); renderPreview();
+        } else if (t.dataset.dateSimple && t.value) {
+          state.data[state.activeTab].isoDate = t.value;
+          state.data[state.activeTab].hariTanggal = formatIndoDate(t.value);
+          saveLocal(); renderForm(); renderPreview();
+        }
+      });
+
+      $('scheduleYear').addEventListener('change', renderSchedule);
+      $('statsMonth').addEventListener('change', renderStats);
+      $('statsYear').addEventListener('change', renderStats);
+      $('posterSize').addEventListener('change', drawPoster);
+      $('posterTheme').addEventListener('change', drawPoster);
+      $('posterPhoto').addEventListener('change', drawPoster);
+
+      $('importFile').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(r.result);
+            if (p.settings) state.settings = { ...DEFAULT_SETTINGS, ...p.settings };
+            if (Array.isArray(p.quotes)) state.quotes = p.quotes;
+            if (Array.isArray(p.history)) state.history = p.history;
+            if (p.data) state.data = { ...state.data, ...p.data };
+            applyTheme(state.settings.theme); hydrateSettingsUI(); saveLocal(); renderForm(); renderPreview();
+            showToast('Backup JSON diimpor!');
+          } catch (err) { showToast('File JSON tidak valid.'); }
+        };
+        r.readAsText(f);
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
